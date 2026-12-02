@@ -1,0 +1,1926 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+
+    <meta charset="utf-8">
+
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <meta name="viewport"
+        content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <!-- =========================
+         QGIS2WEB CSS
+    ========================== -->
+
+    <link rel="stylesheet" href="./resources/ol.css">
+    <link rel="stylesheet" href="./resources/fontawesome-all.min.css">
+    <link rel="stylesheet" href="./resources/photon-geocoder-autocomplete.min.css">
+    <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
+    <link rel="stylesheet" href="./resources/qgis2web.css">
+
+
+    <style>
+
+        /* =========================
+           GENERAL
+        ========================== */
+
+        html,
+        body,
+        #map {
+
+            width: 100%;
+            height: 100%;
+
+            padding: 0;
+            margin: 0;
+
+        }
+
+        html,
+        body {
+
+            background-color: #ffffff;
+
+            font-family: Arial, sans-serif;
+
+        }
+
+
+        /* =========================
+           OPENLAYERS CONTROL
+        ========================== */
+
+        .ol-control > * {
+
+            background-color: #ffffff !important;
+
+            color: #333333 !important;
+
+            border-radius: 4px !important;
+
+        }
+
+        .ol-control > *:hover {
+
+            background-color: #eeeeee !important;
+
+        }
+
+        .ol-control {
+
+            background-color: rgba(255,255,255,.5) !important;
+
+            padding: 3px !important;
+
+        }
+
+        .ol-attribution a {
+
+            color: #333333 !important;
+
+        }
+
+
+        /* =========================
+           HEADER
+        ========================== */
+
+        #map-header {
+
+            position: absolute;
+
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 65px;
+
+            background: rgba(255,255,255,0.96);
+
+            z-index: 1000;
+
+            display: flex;
+
+            align-items: center;
+
+            padding-left: 25px;
+
+            box-sizing: border-box;
+
+            box-shadow:
+                0 2px 8px rgba(0,0,0,0.18);
+
+        }
+
+        #map-header h1 {
+
+            margin: 0;
+
+            font-size: 23px;
+
+            color: #222222;
+
+        }
+
+        #map-header p {
+
+            margin: 3px 0 0 0;
+
+            font-size: 12px;
+
+            color: #777777;
+
+        }
+
+
+        /* =========================
+           SEARCH JPO
+        ========================== */
+
+        #jpo-search {
+
+            position: absolute;
+
+            top: 82px;
+            left: 15px;
+
+            width: 260px;
+
+            z-index: 1001;
+
+            background: #ffffff;
+
+            padding: 10px;
+
+            border-radius: 6px;
+
+            box-shadow:
+                0 2px 10px rgba(0,0,0,0.25);
+
+            box-sizing: border-box;
+
+        }
+
+        #jpo-search-title {
+
+            font-weight: bold;
+
+            margin-bottom: 7px;
+
+            font-size: 14px;
+
+        }
+
+        #jpo-search-input {
+
+            width: 100%;
+
+            padding: 8px;
+
+            border: 1px solid #cccccc;
+
+            border-radius: 4px;
+
+            box-sizing: border-box;
+
+            outline: none;
+
+        }
+
+        #jpo-search-input:focus {
+
+            border-color: #555555;
+
+        }
+
+        #jpo-search-result {
+
+            margin-top: 5px;
+
+            max-height: 180px;
+
+            overflow-y: auto;
+
+        }
+
+        .jpo-result {
+
+            padding: 7px;
+
+            cursor: pointer;
+
+            border-bottom:
+                1px solid #eeeeee;
+
+            font-size: 13px;
+
+        }
+
+        .jpo-result:hover {
+
+            background: #f1f1f1;
+
+        }
+
+
+        /* =========================
+           POPUP
+        ========================== */
+
+        .ol-popup {
+
+            position: absolute;
+
+            background-color: #ffffff;
+
+            box-shadow:
+                0 2px 12px rgba(0,0,0,.25);
+
+            padding: 15px;
+
+            border-radius: 8px;
+
+            border: 1px solid #dddddd;
+
+            bottom: 12px;
+
+            left: -50px;
+
+            min-width: 220px;
+
+            font-size: 13px;
+
+        }
+
+        .ol-popup:after,
+        .ol-popup:before {
+
+            top: 100%;
+
+            border: solid transparent;
+
+            content: " ";
+
+            height: 0;
+            width: 0;
+
+            position: absolute;
+
+            pointer-events: none;
+
+        }
+
+        .ol-popup:after {
+
+            border-top-color: #ffffff;
+
+            border-width: 10px;
+
+            left: 48px;
+
+            margin-left: -10px;
+
+        }
+
+        .ol-popup:before {
+
+            border-top-color: #dddddd;
+
+            border-width: 11px;
+
+            left: 48px;
+
+            margin-left: -11px;
+
+        }
+
+        .ol-popup-closer {
+
+            text-decoration: none;
+
+            position: absolute;
+
+            top: 7px;
+            right: 9px;
+
+            font-size: 18px;
+
+        }
+
+        .ol-popup-closer:after {
+
+            content: "✕";
+
+        }
+
+        #popup-content h3 {
+
+            margin-top: 0;
+
+            margin-bottom: 8px;
+
+            font-size: 16px;
+
+        }
+
+        #popup-content table {
+
+            border-collapse: collapse;
+
+            width: 100%;
+
+        }
+
+        #popup-content td {
+
+            padding: 4px;
+
+            border-bottom:
+                1px solid #eeeeee;
+
+        }
+
+        #popup-content td:first-child {
+
+            font-weight: bold;
+
+            color: #555555;
+
+        }
+
+
+        /* =========================
+           COORDINATE
+        ========================== */
+
+        #mouse-position {
+
+            position: absolute;
+
+            bottom: 8px;
+            left: 50%;
+
+            transform: translateX(-50%);
+
+            background:
+                rgba(255,255,255,.9);
+
+            padding: 5px 10px;
+
+            border-radius: 4px;
+
+            font-size: 12px;
+
+            z-index: 1000;
+
+            box-shadow:
+                0 1px 5px rgba(0,0,0,.2);
+
+        }
+
+
+        /* =========================
+           LEGEND
+        ========================== */
+
+        #legend {
+
+            position: absolute;
+
+            right: 15px;
+            bottom: 35px;
+
+            background:
+                rgba(255,255,255,.95);
+
+            padding: 12px;
+
+            border-radius: 6px;
+
+            box-shadow:
+                0 2px 8px rgba(0,0,0,.25);
+
+            z-index: 1000;
+
+            min-width: 190px;
+
+        }
+
+        #legend h3 {
+
+            margin:
+                0 0 8px 0;
+
+            font-size: 15px;
+
+        }
+
+        .legend-item {
+
+            display: flex;
+
+            align-items: center;
+
+            margin: 6px 0;
+
+            font-size: 13px;
+
+        }
+
+
+        /* WARNA INI SAMA DENGAN
+           JALUR TRANSJAKARTA */
+
+        .legend-line {
+
+            width: 30px;
+
+            height: 4px;
+
+            background-color: #e31a1c;
+
+            margin-right: 8px;
+
+            border-radius: 2px;
+
+        }
+
+
+        .legend-jpo {
+
+            width: 22px;
+
+            height: 22px;
+
+            margin-right: 8px;
+
+        }
+
+        .legend-boundary {
+
+            width: 30px;
+
+            height: 0;
+
+            border-top:
+                2px solid #555555;
+
+            margin-right: 8px;
+
+        }
+
+        .legend-flood {
+
+            width: 25px;
+
+            height: 15px;
+
+            background:
+                rgba(30,100,200,.4);
+
+            border:
+                1px solid #1e64c8;
+
+            margin-right: 8px;
+
+        }
+
+
+        /* =========================
+           MY LOCATION
+        ========================== */
+
+        #location-button {
+
+            position: absolute;
+
+            right: 15px;
+            top: 82px;
+
+            z-index: 1001;
+
+            width: 38px;
+            height: 38px;
+
+            border: none;
+
+            border-radius: 5px;
+
+            background: #ffffff;
+
+            box-shadow:
+                0 2px 8px rgba(0,0,0,.25);
+
+            cursor: pointer;
+
+            font-size: 18px;
+
+        }
+
+        #location-button:hover {
+
+            background: #eeeeee;
+
+        }
+
+    </style>
+
+
+    <title>Sebaran JPO & Jalur TransJakarta terhadap Sebaran Wilayah Genangan</title>
+
+
+<style>
+:root{--navy:#142b3c;--teal:#087e83;--muted:#64748b;--line:#e1e8ed;--side:320px;--head:84px}
+*{box-sizing:border-box} body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:#edf2f4;color:var(--navy);overflow:hidden} 
+#map-header{height:var(--head);background:var(--navy);color:white;gap:16px;padding:12px 25px;box-shadow:0 2px 12px #142b3c33;z-index:1200}
+.brand-icon{background:#ffffff18;border:1px solid #ffffff30;border-radius:13px;width:48px;height:48px;display:grid;place-items:center;font-size:23px;flex-shrink:0;color:#99e4df}
+#map-header h1{color:white;font-size:23px;letter-spacing:-.6px;font-weight:700}#map-header p{color:#c2d1db;font-size:11px;line-height:1.3}.eyebrow{font-size:10px;letter-spacing:1.6px;font-weight:700;color:#80d3cd;margin-bottom:4px}
+#map{position:absolute;top:var(--head);left:var(--side);width:calc(100% - var(--side));height:calc(100% - var(--head));background:#e5ecee}
+#dashboard-sidebar{position:absolute;top:var(--head);left:0;bottom:0;width:var(--side);background:#f8fafb;border-right:1px solid var(--line);padding:20px 18px;overflow:auto;z-index:1100;box-shadow:3px 0 15px #142b3c0d}
+.side-intro .eyebrow{color:var(--teal)}.side-intro h2{font-size:22px;margin:7px 0 8px;letter-spacing:-.6px}.side-intro p,.side-note{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 18px}
+#jpo-search,#legend,#extra-tools{position:static;width:100%;min-width:0;max-width:none;background:white;border:1px solid var(--line);box-shadow:0 2px 5px #142b3c08;border-radius:12px;padding:14px;margin-bottom:12px}
+#jpo-search-title,#legend h3,#extra-tools h3{font-size:13px;font-weight:700;margin:0 0 12px;color:var(--navy)}#jpo-search-title i{color:var(--teal);margin-right:6px}#jpo-search-input{border:1px solid var(--line);border-radius:8px;padding:10px;background:#f8fafc}#jpo-search-input:focus{border-color:var(--teal)}.jpo-result{border-radius:5px}.legend-item{font-size:12px;margin:10px 0;color:#334155}
+#extra-tools button{display:flex;align-items:center;gap:9px;width:100%;border:1px solid var(--line);background:#fff;color:var(--navy);padding:10px;border-radius:8px;font:600 12px inherit;font-family:inherit;font-size:12px;cursor:pointer;margin:6px 0;text-align:left}#extra-tools button i{width:17px;color:var(--teal)}#extra-tools button:hover{background:#edf7f7}#extra-tools button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}#extra-tools button[aria-pressed=true] i{color:white}#measure-result{font-size:12px;color:var(--muted);background:#f1f6f7;padding:10px;border-radius:8px;line-height:1.5;margin-top:10px}.side-note{border-top:1px solid var(--line);padding-top:12px;margin:14px 0 0}
+#location-button{top:calc(var(--head) + 64px);right:15px;width:36px;height:36px;border:1px solid var(--line);border-radius:8px;box-shadow:0 3px 12px #142b3c22;color:var(--teal)}#mouse-position{left:calc(var(--side) + (100% - var(--side))/2);bottom:12px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:11px;white-space:nowrap}
+.ol-control{border-radius:9px!important;box-shadow:0 2px 9px #142b3c20!important;background:white!important}.ol-control button{color:var(--navy)!important}.ol-zoom{top:14px;left:14px}.ol-full-screen{top:14px;right:14px}.ol-popup{border-radius:12px;max-width:min(330px,75vw);color:var(--navy)}.ol-popup #popup-content{max-height:45vh;overflow:auto}.ol-scale-line{background:#ffffffed!important;border-radius:6px!important}.ol-scale-line-inner{color:var(--navy)!important;border-color:var(--navy)!important}
+#sidebar-toggle{display:none}button:focus-visible,input:focus-visible{outline:2px solid #0b999b;outline-offset:2px}
+@media(max-width:700px){:root{--head:76px;--side: min(320px,88vw)}#map-header{padding:10px 12px;gap:9px}#map-header h1{font-size:16px}#map-header p{display:none}.brand-icon{width:35px;height:35px;font-size:17px}.eyebrow{font-size:8px}#map{left:0;width:100%}#dashboard-sidebar{transform:translateX(-105%);transition:transform .2s}body.sidebar-open #dashboard-sidebar{transform:translateX(0)}#sidebar-toggle{display:block;position:absolute;z-index:1201;bottom:42px;left:12px;border:0;background:var(--navy);color:white;padding:11px 15px;border-radius:9px;font-weight:600;box-shadow:0 3px 10px #0003}#mouse-position{left:50%}}
+</style>
+<style>#jpo-search-result .jpo-result{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #e1e8ed;padding:10px;cursor:pointer;pointer-events:auto;color:#142b3c;font:inherit}#jpo-search-result .jpo-result:hover,#jpo-search-result .jpo-result:focus-visible{background:#e7f5f5;color:#087e83}</style>
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+
+    <div id="map-header"><div class="brand-icon"><i class="fas fa-map-marked-alt"></i></div>
+
+        <div>
+
+            <div class="eyebrow">JAKARTA • MOBILITAS & LINGKUNGAN</div><h1>Jakarta Mobility & Flood Atlas</h1>
+
+            <p>
+                Peta Persebaran Jembatan Penyeberangan Orang dan
+                Jalur TransJakarta terhadap Sebaran Wilayah Genangan di DKI Jakarta
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         MAP
+    ========================== -->
+
+    <div id="map">
+
+        <div id="popup"
+             class="ol-popup">
+
+            <a href="#"
+               id="popup-closer"
+               class="ol-popup-closer">
+            </a>
+
+            <div id="popup-content"></div>
+
+        </div>
+
+    </div>
+
+
+    <aside id="dashboard-sidebar" aria-label="Panel eksplorasi"><div class="side-intro"><span class="eyebrow">PETA INTERAKTIF</span><h2>Eksplorasi Jakarta</h2><p>Telusuri hubungan spasial antara fasilitas penyeberangan, jalur TransJakarta, dan wilayah genangan historis.</p></div>
+    <!-- =========================
+         SEARCH JPO
+    ========================== -->
+
+    <div id="jpo-search">
+
+        <div id="jpo-search-title">
+
+            <i class="fas fa-search"></i> Cari JPO
+
+        </div>
+
+        <input
+            type="text"
+            id="jpo-search-input"
+            placeholder="Ketik nama JPO..."
+        >
+
+        <div id="jpo-search-result"></div>
+
+    </div>
+
+
+    <div id="legend">
+
+        <h3>Legenda</h3>
+
+
+        <div class="legend-item">
+
+            <div class="legend-line"></div>
+
+            <span>
+                Jalur TransJakarta
+            </span>
+
+        </div>
+
+
+        <div class="legend-item">
+
+            <!-- SVG JPO -->
+
+            <svg
+                class="legend-jpo"
+                viewBox="0 0 40 40">
+
+                <circle
+                    cx="20"
+                    cy="20"
+                    r="8"
+                    fill="#e31a1c"
+                    stroke="#ffffff"
+                    stroke-width="3"/>
+
+            </svg>
+
+            <span>
+                JPO
+            </span>
+
+        </div>
+
+
+        <div class="legend-item">
+
+            <div class="legend-boundary"></div>
+
+            <span>
+                Batas Administrasi
+            </span>
+
+        </div>
+
+
+        <div class="legend-item">
+
+            <div class="legend-flood"></div>
+
+            <span>
+                Peta Genangan 2002
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div id="extra-tools" role="group" aria-label="Alat peta tambahan">
+      <h3>Alat eksplorasi</h3><button id="measure-distance" aria-pressed="false"><i class="fas fa-ruler"></i> Ukur jarak</button>
+      <button id="clear-distance"><i class="fas fa-eraser"></i> Hapus pengukuran</button>
+      <button id="reset-map"><i class="fas fa-home"></i> Reset peta</button>
+      <div id="measure-result" aria-live="polite">Jarak: belum diukur</div>
+    </div>
+<div class="side-note"><strong>Catatan data</strong><br>Genangan tahun 2002 merupakan data historis, bukan kondisi banjir terkini.</div></aside>
+    <!-- =========================
+         MY LOCATION
+    ========================== -->
+
+    <button
+        id="location-button"
+        title="My Location">
+
+        <i class="fas fa-location-arrow"></i>
+
+    </button>
+
+
+    <!-- =========================
+         COORDINATE
+    ========================== -->
+
+    <div id="mouse-position">
+
+        Koordinat: -
+
+    </div>
+
+
+    <!-- =========================
+         LEGEND
+    ========================== -->
+
+    <!-- =========================
+         QGIS2WEB SCRIPTS
+    ========================== -->
+
+    <script src="resources/qgis2web_expressions.js"></script>
+
+    <script src="./resources/functions.js"></script>
+
+    <script src="./resources/ol.js"></script>
+
+    <script src="./resources/ol-layerswitcher.js"></script>
+
+    <script src="resources/photon-geocoder-autocomplete.min.js"></script>
+
+    <script src="resources/olms.js"></script>
+
+
+    <!-- =========================
+         LAYERS
+    ========================== -->
+
+    <script src="layers/PetaGenangan2002_1.js"></script>
+
+    <script src="layers/Batas_Adm_KabKota_LN_2.js"></script>
+
+    <script src="layers/JalurTransjakarta_3.js"></script>
+
+    <script src="layers/JPO_4.js"></script>
+
+
+    <!-- =========================
+         STYLES
+    ========================== -->
+
+    <script src="styles/PetaGenangan2002_1_style.js"></script>
+
+    <script src="styles/Batas_Adm_KabKota_LN_2_style.js"></script>
+
+    <script src="styles/JalurTransjakarta_3_style.js"></script>
+
+    <script src="styles/JPO_4_style.js"></script>
+
+
+    <!-- =========================
+         LAYER CONFIGURATION
+    ========================== -->
+
+    <script src="./layers/layers.js"></script>
+
+    <script src="./resources/Autolinker.min.js"></script>
+
+    <script src="./resources/qgis2web.js"></script>
+
+
+    <!-- =========================
+         ADDITIONAL JAVASCRIPT
+    ========================== -->
+
+    <script>
+
+        /*
+        ============================================================
+        WARNA UTAMA TRANSJAKARTA
+        ============================================================
+        */
+
+        const TRANSJAKARTA_COLOR = '#e31a1c';
+
+
+        /*
+        ============================================================
+        ESRI STREET BASEMAP
+        ============================================================
+        */
+
+        var esriStreet =
+            new ol.layer.Tile({
+
+                title: 'Esri Street',
+
+                type: 'base',
+
+                visible: true,
+
+                source:
+                    new ol.source.XYZ({
+
+                        url:
+                        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
+
+                    })
+
+            });
+
+
+        if (typeof map !== 'undefined') {
+
+            map.getLayers()
+                .insertAt(
+                    0,
+                    esriStreet
+                );
+
+        }
+
+
+        /*
+        ============================================================
+        LAYER SWITCHER
+        ============================================================
+        */
+
+        if (typeof map !== 'undefined') {
+
+            var layerSwitcher =
+                new ol.control.LayerSwitcher({
+
+                    activationMode:
+                        'click',
+
+                    startActive:
+                        false,
+
+                    tipLabel:
+                        'Layers',
+
+                    groupSelectStyle:
+                        'children'
+
+                });
+
+
+            map.addControl(
+                layerSwitcher
+            );
+
+        }
+
+
+        /*
+        ============================================================
+        SCALE BAR
+        ============================================================
+        */
+
+        if (typeof map !== 'undefined') {
+
+            map.addControl(
+
+                new ol.control.ScaleLine({
+
+                    units:
+                        'metric'
+
+                })
+
+            );
+
+        }
+
+
+        /*
+        ============================================================
+        FULLSCREEN
+        ============================================================
+        */
+
+        if (typeof map !== 'undefined') {
+
+            map.addControl(
+
+                new ol.control.FullScreen()
+
+            );
+
+        }
+
+
+        /*
+        ============================================================
+        KOORDINAT KURSOR
+        ============================================================
+        */
+
+        if (typeof map !== 'undefined') {
+
+            var mousePosition =
+                new ol.control.MousePosition({
+
+                    coordinateFormat:
+                        function(coordinate) {
+
+                            if (!coordinate) {
+
+                                return '';
+
+                            }
+
+                            return ol.coordinate.format(
+
+                                coordinate,
+
+                                'Lon: {x}, Lat: {y}',
+
+                                6
+
+                            );
+
+                        },
+
+                    projection:
+                        'EPSG:4326',
+
+                    target:
+                        document.getElementById(
+                            'mouse-position'
+                        ),
+
+                    undefinedHTML:
+                        'Koordinat: -'
+
+                });
+
+
+            map.addControl(
+                mousePosition
+            );
+
+        }
+
+
+        /*
+        ============================================================
+        GEOLOCATION
+        ============================================================
+        */
+
+        var locationLayer =
+            new ol.layer.Vector({
+
+                title:
+                    'My Location',
+
+                source:
+                    new ol.source.Vector(),
+
+                style:
+
+                    new ol.style.Style({
+
+                        image:
+
+                            new ol.style.Circle({
+
+                                radius:
+                                    8,
+
+                                fill:
+
+                                    new ol.style.Fill({
+
+                                        color:
+                                            '#1976d2'
+
+                                    }),
+
+                                stroke:
+
+                                    new ol.style.Stroke({
+
+                                        color:
+                                            '#ffffff',
+
+                                        width:
+                                            3
+
+                                    })
+
+                            })
+
+                    })
+
+            });
+
+
+        if (typeof map !== 'undefined') {
+
+            map.addLayer(
+                locationLayer
+            );
+
+        }
+
+
+        document
+            .getElementById(
+                'location-button'
+            )
+            .addEventListener(
+
+                'click',
+
+                function() {
+
+
+                    if (
+                        !navigator.geolocation
+                    ) {
+
+                        alert(
+                            'Browser kamu tidak mendukung geolocation.'
+                        );
+
+                        return;
+
+                    }
+
+
+                    navigator.geolocation
+                        .getCurrentPosition(
+
+                            function(position) {
+
+
+                                var longitude =
+                                    position
+                                    .coords
+                                    .longitude;
+
+
+                                var latitude =
+                                    position
+                                    .coords
+                                    .latitude;
+
+
+                                var coordinate =
+                                    ol.proj
+                                    .fromLonLat([
+
+                                        longitude,
+
+                                        latitude
+
+                                    ]);
+
+
+                                var feature =
+                                    new ol.Feature({
+
+                                        geometry:
+
+                                            new ol.geom
+                                            .Point(
+                                                coordinate
+                                            )
+
+                                    });
+
+
+                                locationLayer
+                                    .getSource()
+                                    .clear();
+
+
+                                locationLayer
+                                    .getSource()
+                                    .addFeature(
+                                        feature
+                                    );
+
+
+                                map.getView()
+                                    .animate({
+
+                                        center:
+                                            coordinate,
+
+                                        zoom:
+                                            16,
+
+                                        duration:
+                                            1000
+
+                                    });
+
+                            },
+
+
+                            function() {
+
+                                alert(
+
+                                    'Lokasi tidak dapat ditemukan. Pastikan izin lokasi di browser sudah diberikan.'
+
+                                );
+
+                            }
+
+                        );
+
+                }
+
+            );
+
+
+        /*
+        ============================================================
+        POPUP
+        ============================================================
+        */
+
+        var popup =
+            document.getElementById(
+                'popup'
+            );
+
+
+        var popupCloser =
+            document.getElementById(
+                'popup-closer'
+            );
+
+
+        var popupContent =
+            document.getElementById(
+                'popup-content'
+            );
+
+
+        var overlay =
+            new ol.Overlay({
+
+                element:
+                    popup,
+
+                autoPan: {
+
+                    animation: {
+
+                        duration:
+                            250
+
+                    }
+
+                }
+
+            });
+
+
+        if (typeof map !== 'undefined') {
+
+            map.addOverlay(
+                overlay
+            );
+
+        }
+
+
+        popupCloser.onclick =
+            function() {
+
+                overlay.setPosition(
+                    undefined
+                );
+
+                popupCloser.blur();
+
+                return false;
+
+            };
+
+
+        if (typeof map !== 'undefined') {
+
+            map.on(
+
+                'singleclick',
+
+                function(event) {
+                    if (window.webgisMeasuring) return;
+
+
+                    var feature =
+                        map.forEachFeatureAtPixel(
+
+                            event.pixel,
+
+                            function(feature) {
+
+                                return feature;
+
+                            }
+
+                        );
+
+
+                    if (!feature) {
+
+                        overlay.setPosition(
+                            undefined
+                        );
+
+                        return;
+
+                    }
+
+
+                    var coordinate =
+                        event.coordinate;
+
+
+                    var properties =
+                        feature.getProperties();
+
+
+                    var html =
+                        '<h3>Informasi</h3>' +
+                        '<table>';
+
+
+                    Object.keys(
+                        properties
+                    ).forEach(
+
+                        function(key) {
+
+
+                            if (
+                                key !==
+                                'geometry'
+                            ) {
+
+
+                                html +=
+
+                                    '<tr>' +
+
+                                    '<td>' +
+                                    key +
+                                    '</td>' +
+
+                                    '<td>' +
+
+                                    (
+                                        properties[key] ??
+                                        '-'
+                                    ) +
+
+                                    '</td>' +
+
+                                    '</tr>';
+
+                            }
+
+                        }
+
+                    );
+
+
+                    html +=
+                        '</table>';
+
+
+                    popupContent.innerHTML =
+                        html;
+
+
+                    overlay.setPosition(
+                        coordinate
+                    );
+
+                }
+
+            );
+
+        }
+
+
+        /*
+        ============================================================
+        SEARCH JPO
+        ============================================================
+        */
+
+        var searchInput =
+            document.getElementById(
+                'jpo-search-input'
+            );
+
+
+        var searchResult =
+            document.getElementById(
+                'jpo-search-result'
+            );
+
+
+        function getJPOLayer() {
+
+            var result =
+                null;
+
+
+            if (
+                typeof map ===
+                'undefined'
+            ) {
+
+                return null;
+
+            }
+
+
+            map.getLayers()
+                .forEach(
+
+                    function(layer) {
+
+
+                        var title =
+                            layer.get(
+                                'title'
+                            );
+
+
+                        if (
+
+                            title &&
+
+                            title
+                                .toString()
+                                .toLowerCase()
+                                .includes(
+                                    'jpo'
+                                )
+
+                        ) {
+
+                            result =
+                                layer;
+
+                        }
+
+                    }
+
+                );
+
+
+            return result;
+
+        }
+
+
+        searchInput.addEventListener(
+
+            'input',
+
+            function() {
+
+
+                var keyword =
+                    this.value
+                    .toLowerCase()
+                    .trim();
+
+
+                searchResult.innerHTML =
+                    '';
+
+
+                if (!keyword) {
+
+                    return;
+
+                }
+
+
+                var jpoLayer =
+                    getJPOLayer();
+
+
+                if (!jpoLayer) {
+
+                    searchResult.innerHTML =
+
+                        '<div class="jpo-result">' +
+
+                        'Layer JPO tidak ditemukan.' +
+
+                        '</div>';
+
+                    return;
+
+                }
+
+
+                var source =
+                    jpoLayer.getSource();
+
+
+                var features =
+                    source.getFeatures();
+
+
+                features.forEach(
+
+                    function(feature) {
+
+
+                        var properties =
+                            feature
+                            .getProperties();
+
+
+                        var found =
+                            false;
+
+
+                        var displayName =
+                            'JPO';
+
+
+                        Object.keys(
+                            properties
+                        ).forEach(
+
+                            function(key) {
+
+
+                                if (
+                                    key ===
+                                    'geometry'
+                                ) {
+
+                                    return;
+
+                                }
+
+
+                                var value =
+                                    String(
+                                        properties[key]
+                                    );
+
+
+                                if (
+
+                                    value
+                                    .toLowerCase()
+                                    .includes(
+                                        keyword
+                                    )
+
+                                ) {
+
+                                    found =
+                                        true;
+
+                                    displayName =
+                                        value;
+
+                                }
+
+                            }
+
+                        );
+
+
+                        if (found) {
+
+
+                            var item =
+                                document
+                                .createElement(
+                                    'button'
+                                );
+                            item.type = 'button';
+
+                            item.className =
+                                'jpo-result';
+
+
+                            item.textContent =
+                                '📍 ' +
+                                displayName;
+
+
+                            item.onclick =
+                                function() {
+
+
+                                    var geometry =
+                                        feature
+                                        .getGeometry();
+
+
+                                    // Support Point, MultiPoint and other geometries.
+                                    if (!geometry) return;
+                                    var center = geometry.getType() === 'Point'
+                                        ? geometry.getCoordinates()
+                                        : ol.extent.getCenter(geometry.getExtent());
+                                    if (!center || !isFinite(center[0]) || !isFinite(center[1])) return;
+                                    jpoLayer.setVisible(true);
+                                    document.body.classList.remove('sidebar-open');
+                                    var toggle = document.getElementById('sidebar-toggle');
+                                    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+                                    map.updateSize();
+
+                                    map.getView()
+                                        .animate({
+
+                                            center:
+                                                center,
+
+                                            zoom:
+                                                18,
+
+                                            duration:
+                                                800
+
+                                        });
+
+
+                                    var props =
+                                        feature
+                                        .getProperties();
+
+
+                                    var html =
+                                        '<h3>JPO</h3>' +
+                                        '<table>';
+
+
+                                    Object.keys(
+                                        props
+                                    ).forEach(
+
+                                        function(key) {
+
+
+                                            if (
+
+                                                key !==
+                                                'geometry'
+
+                                            ) {
+
+
+                                                html +=
+
+                                                    '<tr>' +
+
+                                                    '<td>' +
+                                                    key +
+                                                    '</td>' +
+
+                                                    '<td>' +
+
+                                                    (
+                                                        props[key] ??
+                                                        '-'
+                                                    ) +
+
+                                                    '</td>' +
+
+                                                    '</tr>';
+
+                                            }
+
+                                        }
+
+                                    );
+
+
+                                    html +=
+                                        '</table>';
+
+
+                                    popupContent
+                                        .innerHTML =
+                                        html;
+
+
+                                    overlay
+                                        .setPosition(
+                                            center
+                                        );
+
+                                };
+
+
+                            searchResult
+                                .appendChild(
+                                    item
+                                );
+
+                        }
+
+                    }
+
+                );
+
+            }
+
+        );
+
+
+        /*
+        ============================================================
+        TRANSJAKARTA
+        ============================================================
+        */
+
+        /*
+        Style khusus untuk SEMUA jalur TransJakarta.
+        Semua feature akan menggunakan warna yang sama.
+        */
+
+        var transJakartaStyle =
+            new ol.style.Style({
+
+                stroke:
+
+                    new ol.style.Stroke({
+
+                        color:
+                            TRANSJAKARTA_COLOR,
+
+                        width:
+                            4,
+
+                        lineCap:
+                            'round',
+
+                        lineJoin:
+                            'round'
+
+                    })
+
+            });
+
+
+        /*
+        Cari layer TransJakarta.
+        */
+
+        function getTransJakartaLayer() {
+
+            var result =
+                null;
+
+
+            if (
+                typeof map ===
+                'undefined'
+            ) {
+
+                return null;
+
+            }
+
+
+            map.getLayers()
+                .forEach(
+
+                    function(layer) {
+
+
+                        var title =
+                            layer.get(
+                                'title'
+                            );
+
+
+                        if (
+                            title &&
+                            title
+                                .toString()
+                                .toLowerCase()
+                                .includes(
+                                    'transjakarta'
+                                )
+                        ) {
+
+                            result =
+                                layer;
+
+                        }
+
+                    }
+
+                );
+
+
+            return result;
+
+        }
+
+
+        /*
+        Terapkan style merah ke layer.
+        */
+
+        function applyTransJakartaStyle() {
+
+
+            var layer =
+                getTransJakartaLayer();
+
+
+            if (!layer) {
+
+                return;
+
+            }
+
+
+            /*
+            Ini yang membuat SELURUH
+            feature menggunakan warna yang sama.
+            */
+
+            layer.setStyle(
+                function(feature) {
+
+                    return transJakartaStyle;
+
+                }
+            );
+
+
+            /*
+            Pastikan setiap feature
+            juga menggunakan style tersebut.
+            */
+
+            var source =
+                layer.getSource();
+
+
+            if (
+                source &&
+                source.getFeatures
+            ) {
+
+
+                source
+                    .getFeatures()
+                    .forEach(
+
+                        function(feature) {
+
+                            feature.setStyle(
+                                transJakartaStyle
+                            );
+
+                        }
+
+                    );
+
+            }
+
+        }
+
+
+        /*
+        Jalankan beberapa saat setelah
+        qgis2web selesai membuat layer.
+        */
+
+        setTimeout(
+            applyTransJakartaStyle,
+            500
+        );
+
+
+        setTimeout(
+            applyTransJakartaStyle,
+            1500
+        );
+
+
+        setTimeout(
+            applyTransJakartaStyle,
+            3000
+        );
+
+
+        /*
+        ============================================================
+        JPO SVG LEGEND
+        ============================================================
+        */
+
+        /*
+        Simbol JPO pada legenda dibuat menggunakan
+        SVG sehingga tetap tajam pada berbagai ukuran.
+        */
+
+
+        /*
+        ============================================================
+        SET DEFAULT VISIBILITY
+        ============================================================
+        */
+
+        if (
+            typeof map !==
+            'undefined'
+        ) {
+
+
+            map.getLayers()
+                .forEach(
+
+                    function(layer) {
+
+
+                        if (
+                            typeof layer.get(
+                                'visible'
+                            ) ===
+                            'undefined'
+                        ) {
+
+                            layer.set(
+                                'visible',
+                                true
+                            );
+
+                        }
+
+                    }
+
+                );
+
+        }
+
+
+    </script>
+
+
+    <!-- WIDGET TAMBAHAN: PENGUKURAN JARAK DAN RESET PETA -->
+
+    <script>
+    (function () {
+      if (typeof map === 'undefined') return;
+      var view = map.getView();
+      var initialCenter = view.getCenter().slice();
+      var initialResolution = view.getResolution();
+      var initialRotation = view.getRotation();
+      var source = new ol.source.Vector();
+      var measureLayer = new ol.layer.Vector({source:source, style:new ol.style.Style({
+        stroke:new ol.style.Stroke({color:'#222222',width:3,lineDash:[8,5]}),
+        image:new ol.style.Circle({radius:5,fill:new ol.style.Fill({color:'#222222'})})
+      })});
+      measureLayer.setZIndex(1000);
+      map.addLayer(measureLayer);
+      var btn = document.getElementById('measure-distance');
+      var result = document.getElementById('measure-result');
+      var draw = null;
+      function stop() {
+        if(draw) { map.removeInteraction(draw); draw=null; }
+        window.webgisMeasuring = false;
+        btn.setAttribute('aria-pressed','false');
+      }
+      function length(geometry) {
+        var points = geometry.getCoordinates().map(function(c){
+          return ol.proj.transform(c,view.getProjection(),'EPSG:4326');
+        });
+        var sum=0, rad=Math.PI/180;
+        for(var i=1;i<points.length;i++) {
+          var a=points[i-1], b=points[i];
+          var h=Math.pow(Math.sin((b[1]-a[1])*rad/2),2)+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.pow(Math.sin((b[0]-a[0])*rad/2),2);
+          sum+=6371008.8*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
+        }
+        return sum;
+      }
+      btn.onclick=function(){
+        if(draw){stop();result.textContent='Pengukuran dihentikan.';return;}
+        source.clear(); window.webgisMeasuring=true;
+        if(typeof overlay !== 'undefined') overlay.setPosition(undefined);
+        draw=new ol.interaction.Draw({source:source,type:'LineString',stopClick:true});
+        draw.on('drawend',function(e){
+          var m=length(e.feature.getGeometry());
+          result.textContent='Jarak: '+(m>=1000?(m/1000).toFixed(2)+' km':m.toFixed(1)+' m');
+          setTimeout(stop,0);
+        });
+        map.addInteraction(draw);btn.setAttribute('aria-pressed','true');
+        result.textContent='Klik titik awal dan berikutnya. Klik ganda untuk selesai.';
+      };
+      document.getElementById('clear-distance').onclick=function(){stop();source.clear();result.textContent='Jarak: belum diukur';};
+      document.getElementById('reset-map').onclick=function(){stop();view.animate({center:initialCenter.slice(),resolution:initialResolution,rotation:initialRotation,duration:600});};
+    })();
+    </script>
+
+<button id="sidebar-toggle" aria-controls="dashboard-sidebar" aria-expanded="false"><i class="fas fa-bars"></i> Panel peta</button><script>document.getElementById('sidebar-toggle').onclick=function(){var open=document.body.classList.toggle('sidebar-open');this.setAttribute('aria-expanded',String(open));};window.addEventListener('resize',function(){if(typeof map!=='undefined')map.updateSize();});</script>
+</body>
+
+</html>
